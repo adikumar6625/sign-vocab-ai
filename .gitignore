@@ -5,3 +5,5 @@ data/processed/*.csv
 data/processed/*backup*
 models/*.pkl
 hand_landmarker.task
+data/processed/.collection.lock
+/output/sign-vocab-streamlit.zip

@@ -1,15 +1,12 @@
-import pandas as pd
 import joblib
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
-model = joblib.load("models/random_forest_baseline.pkl")
-test = pd.read_csv("data/processed/test_landmarks.csv")
+from landmarks import load_landmarks
 
-X_test = test.drop(columns=["label"]).to_numpy(dtype="float64")
-y_test = test["label"].to_numpy()
-
+model = joblib.load("models/random_forest_normalized.pkl")
+X_test, y_test = load_landmarks("data/processed/test_landmarks.csv")
 predictions = model.predict(X_test)
-labels = sorted(test["label"].unique())
+labels = sorted(y_test.unique())
 
 print("RANDOM FOREST SECOND-SIGNER RESULTS")
 print("Accuracy:", accuracy_score(y_test, predictions))

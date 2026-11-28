@@ -1,45 +1,18 @@
-import pandas as pd
 import numpy as np
-import joblib
-from collections import defaultdict
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
-TRAIN_FILE = "data/processed/landmarks.csv"
-TEST_FILE = "data/processed/test_landmarks.csv"
-THRESHOLD = 0.25
+from landmarks import PROTOTYPE_THRESHOLD, load_landmarks
+from prototypes import build_class_prototypes
 
-train = pd.read_csv(TRAIN_FILE)
-test = pd.read_csv(TEST_FILE)
+train, train_labels = load_landmarks("data/processed/landmarks.csv")
+test, test_labels = load_landmarks("data/processed/test_landmarks.csv")
+X_test = test.to_numpy()
+y_test = test_labels.to_numpy()
+prototypes = {
+    label: build_class_prototypes(train.loc[train_labels == label].to_numpy(), PROTOTYPE_THRESHOLD)
+    for label in sorted(train_labels.unique())
+}
 
-X_train = train.drop(columns=["label"]).to_numpy(dtype="float64")
-y_train = train["label"].to_numpy()
-
-X_test = test.drop(columns=["label"]).to_numpy(dtype="float64")
-y_test = test["label"].to_numpy()
-
-prototypes = defaultdict(list)
-
-# Build prototypes using only the original signer’s data.
-for label in sorted(set(y_train)):
-    for sample in X_train[y_train == label]:
-        if not prototypes[label]:
-            prototypes[label].append(sample.copy())
-            continue
-
-        distances = [
-            np.linalg.norm(sample - prototype)
-            for prototype in prototypes[label]
-        ]
-
-        nearest_index = int(np.argmin(distances))
-
-        if distances[nearest_index] > THRESHOLD:
-            prototypes[label].append(sample.copy())
-        else:
-            prototypes[label][nearest_index] = (
-                0.9 * prototypes[label][nearest_index]
-                + 0.1 * sample
-            )
 
 def predict(sample):
     distances = {

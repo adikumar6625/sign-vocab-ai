@@ -1,13 +1,13 @@
-import pandas as pd
 import numpy as np
-from collections import defaultdict
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, classification_report
 
-df = pd.read_csv("data/processed/landmarks.csv")
+from landmarks import load_landmarks
+from prototypes import build_class_prototypes
 
-X = df.drop(columns=["label"]).to_numpy(dtype="float64")
-y = df["label"].to_numpy()
+features, labels = load_landmarks("data/processed/landmarks.csv")
+X = features.to_numpy()
+y = labels.to_numpy()
 
 X_train, X_test, y_train, y_test = train_test_split(
     X, y,
@@ -17,32 +17,11 @@ X_train, X_test, y_train, y_test = train_test_split(
 )
 
 def train_constructive(threshold, class_names):
-    prototypes = defaultdict(list)
+    return {
+        label: build_class_prototypes(X_train[y_train == label], threshold)
+        for label in class_names
+    }
 
-    for label in class_names:
-        samples = X_train[y_train == label]
-
-        for sample in samples:
-            if not prototypes[label]:
-                prototypes[label].append(sample.copy())
-                continue
-
-            distances = [
-                np.linalg.norm(sample - p)
-                for p in prototypes[label]
-            ]
-
-            nearest_index = np.argmin(distances)
-
-            if distances[nearest_index] > threshold:
-                prototypes[label].append(sample.copy())
-            else:
-                prototypes[label][nearest_index] = (
-                    0.9 * prototypes[label][nearest_index]
-                    + 0.1 * sample
-                )
-
-    return prototypes
 
 def predict(prototypes, samples):
     predictions = []
@@ -60,8 +39,8 @@ def predict(prototypes, samples):
 
     return np.array(predictions)
 
-classes = ["hello", "yes", "no", "help", "stop"]
-thresholds = [0.20, 0.25, 0.30, 0.35, 0.40]
+classes = sorted(set(y_train))
+thresholds = [0.90, 1.15, 1.45, 1.75, 2.00]
 
 print("\nTHRESHOLD COMPARISON")
 
@@ -94,7 +73,7 @@ best_model = train_constructive(best_threshold, classes)
 best_predictions = predict(best_model, X_test)
 
 print("\nBEST THRESHOLD:", best_threshold)
-print("FINAL TEST RESULTS")
+print("VALIDATION RESULTS")
 print(classification_report(y_test, best_predictions))
 
 print("PROTOTYPE COUNTS")

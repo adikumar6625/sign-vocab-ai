@@ -1,99 +1,124 @@
-import pandas as pd
+import csv
+from pathlib import Path
+from statistics import mean
+
 import numpy as np
-from sklearn.metrics import accuracy_score, classification_report
-from collections import defaultdict
-import joblib
-import os
+from sklearn.metrics import accuracy_score, f1_score
 
-df = pd.read_csv("data/processed/landmarks.csv")
-X = df.drop("label", axis=1).values.astype(float)
-y = df["label"].values
+from landmarks import PROTOTYPE_THRESHOLD, load_landmarks
+from prototypes import build_class_prototypes, predict_with_prototypes
 
-prototypes = defaultdict(list)
-THRESHOLD = 0.35
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = PROJECT_DIR / "data" / "processed"
+RESULTS_FILE = PROJECT_DIR / "results" / "incremental_experiment.csv"
+SIGNS_PER_STAGE = 5
+INITIAL_SUPPORT = 50
+SUPPORT_SIZES = (5, 10, 20, 50)
+SEEDS = (11, 23, 42, 67, 89)
+FORGETTING_TARGET_PP = 10
 
-def add_sample(label, sample):
-    if not prototypes[label]:
-        prototypes[label].append(sample.copy())
-        return
 
-    distances = [
-        np.linalg.norm(sample - prototype)
-        for prototype in prototypes[label]
-    ]
-
-    nearest_index = np.argmin(distances)
-    nearest_distance = distances[nearest_index]
-
-    if nearest_distance > THRESHOLD:
-        prototypes[label].append(sample.copy())
-    else:
-        prototypes[label][nearest_index] = (
-            0.9 * prototypes[label][nearest_index] + 0.1 * sample
-        )
-
-def learn_classes(class_names):
-    for label in class_names:
-        samples = X[y == label]
-
-        for sample in samples:
-            add_sample(label, sample)
-
-        print(
-            f"Added {label}: "
-            f"{len(prototypes[label])} prototypes"
-        )
-
-def predict(samples):
+def run_order(order, samples_by_label, test_features, test_labels, seed, support):
+    prototypes = {}
+    previous_accuracy = None
     results = []
-
-    for sample in samples:
-        distances = {}
-
-        for label, class_prototypes in prototypes.items():
-            distances[label] = min(
-                np.linalg.norm(sample - prototype)
-                for prototype in class_prototypes
+    for start in range(0, len(order), SIGNS_PER_STAGE):
+        added = order[start : start + SIGNS_PER_STAGE]
+        seen = order[: start + len(added)]
+        examples_per_sign = support if start else INITIAL_SUPPORT
+        for label in added:
+            prototypes[label] = build_class_prototypes(
+                samples_by_label[label][:examples_per_sign], PROTOTYPE_THRESHOLD
             )
 
-        results.append(min(distances, key=distances.get))
+        seen_mask = np.isin(test_labels, seen)
+        truth = test_labels[seen_mask]
+        predictions = predict_with_prototypes(test_features[seen_mask], prototypes)
+        new_mask = np.isin(truth, added)
+        accuracy = accuracy_score(truth, predictions)
+        old_accuracy_after = None
+        drop_pp = None
+        if start:
+            old_accuracy_after = accuracy_score(truth[~new_mask], predictions[~new_mask])
+            # The preceding stage evaluated this same set of old-sign samples.
+            drop_pp = round((previous_accuracy - old_accuracy_after) * 100, 10)
 
-    return np.array(results)
+        results.append({
+            "seed": seed,
+            "new_sign_support": support,
+            "stage": start // SIGNS_PER_STAGE + 1,
+            "signs_seen": len(seen),
+            "added_signs": "|".join(added),
+            "examples_per_added_sign": examples_per_sign,
+            "test_samples": len(truth),
+            "old_test_samples": int((~new_mask).sum()),
+            "old_accuracy_before": previous_accuracy,
+            "old_accuracy_after": old_accuracy_after,
+            "old_accuracy_drop_pp": drop_pp,
+            "new_class_accuracy": accuracy_score(truth[new_mask], predictions[new_mask]),
+            "accuracy": accuracy,
+            "macro_f1": f1_score(truth, predictions, labels=seen, average="macro", zero_division=0),
+            "prototypes": sum(map(len, prototypes.values())),
+        })
+        previous_accuracy = accuracy
+    return results
 
-initial_classes = ["hello", "yes", "no", "help"]
-new_classes = ["stop", "i_love_you", "where", "bathroom"]
 
-learn_classes(initial_classes)
+def print_summary(rows):
+    print("Mean results across five class orders. Accuracy and F1 are percentages.")
+    print("Support  Signs  Accuracy  Macro F1  New acc.  Mean drop (pp)  Worst drop (pp)")
+    stages = sorted({row["signs_seen"] for row in rows})
+    for support in SUPPORT_SIZES:
+        for signs_seen in stages:
+            group = [
+                row for row in rows
+                if row["new_sign_support"] == support and row["signs_seen"] == signs_seen
+            ]
+            accuracy = mean(row["accuracy"] for row in group)
+            macro_f1 = mean(row["macro_f1"] for row in group)
+            new_accuracy = mean(row["new_class_accuracy"] for row in group)
+            drops = [
+                row["old_accuracy_drop_pp"] for row in group
+                if row["old_accuracy_drop_pp"] is not None
+            ]
+            drop_summary = f"{mean(drops):14.2f}  {max(drops):15.2f}" if drops else f"{'-':>14}  {'-':>15}"
+            print(f"{support:7}  {signs_seen:5}  {accuracy:9.2%}  {macro_f1:8.2%}  {new_accuracy:8.2%}  {drop_summary}")
+        expansions = [row["old_accuracy_drop_pp"] for row in rows
+                      if row["new_sign_support"] == support and row["old_accuracy_drop_pp"] is not None]
+        passed = sum(drop < FORGETTING_TARGET_PP for drop in expansions)
+        print(f"  Expansions below {FORGETTING_TARGET_PP} percentage points of forgetting: {passed}/{len(expansions)}")
 
-stage_1_mask = np.isin(y, initial_classes)
-stage_1_pred = predict(X[stage_1_mask])
 
-print("\nSTAGE 1")
-print("Accuracy:", accuracy_score(y[stage_1_mask], stage_1_pred))
-print(classification_report(y[stage_1_mask], stage_1_pred))
+def main():
+    train, train_labels = load_landmarks(DATA_DIR / "landmarks.csv")
+    test, test_labels = load_landmarks(DATA_DIR / "test_landmarks.csv")
+    labels = sorted(train_labels.unique())
+    if set(labels) != set(test_labels.unique()) or not labels:
+        raise ValueError("Training and test datasets must cover the same signs.")
+    required_samples = max(INITIAL_SUPPORT, *SUPPORT_SIZES)
+    samples_by_label = {label: train.loc[train_labels == label].to_numpy() for label in labels}
+    for label, samples in samples_by_label.items():
+        if len(samples) < required_samples:
+            raise ValueError(f"{label} needs at least {required_samples} training samples.")
 
-learn_classes(new_classes)
+    test_features = test.to_numpy()
+    test_truth = test_labels.to_numpy()
+    results = []
+    for seed in SEEDS:
+        rng = np.random.default_rng(seed)
+        order = rng.permutation(labels).tolist()
+        shuffled_samples = {label: rng.permutation(samples) for label, samples in samples_by_label.items()}
+        for support in SUPPORT_SIZES:
+            results.extend(run_order(order, shuffled_samples, test_features, test_truth, seed, support))
 
-stage_2_pred = predict(X)
+    RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with RESULTS_FILE.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(results[0]))
+        writer.writeheader()
+        writer.writerows(results)
+    print_summary(results)
+    print(f"Saved {len(results)} stage results to {RESULTS_FILE.relative_to(PROJECT_DIR)}.")
 
-print("\nSTAGE 2")
-print("Accuracy:", accuracy_score(y, stage_2_pred))
-print(classification_report(y, stage_2_pred))
 
-old_mask = np.isin(y, initial_classes)
-old_pred = predict(X[old_mask])
-
-print("OLD-CLASS RETENTION:")
-print(accuracy_score(y[old_mask], old_pred))
-
-os.makedirs("models", exist_ok=True)
-
-joblib.dump(
-    {
-        "prototypes": dict(prototypes),
-        "threshold": THRESHOLD
-    },
-    "models/constructive_prototypes.pkl"
-)
-
-print("\nConstructive model saved successfully.")
+if __name__ == "__main__":
+    main()
