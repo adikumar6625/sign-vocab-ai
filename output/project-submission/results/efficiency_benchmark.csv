@@ -1,0 +1,5 @@
+signs,class_orders,examples_per_sign,median_prototypes,median_vector_bytes,median_model_bytes,updates_timed,update_p50_ms,update_p95_ms,predictions_timed,predict_p50_ms,predict_p95_ms
+5,5,50,16,8064,9831,25,5.1893,6.834,2000,0.0657,0.1016
+10,5,50,35,17640,21132,25,5.8837,7.6101,2000,0.1274,0.2181
+15,5,50,54,27216,32449,25,7.6178,9.0795,2000,0.2049,0.3779
+20,5,50,72,36288,43805,25,8.4325,9.561,2000,0.2616,0.4254

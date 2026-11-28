@@ -1,0 +1,61 @@
+model,actual,bathroom,c_shape,claw,four_fingers,hello,help,i_love_you,index_pinky,no,ok_circle,palm_down,peace_v,pinky_up,point_left,point_right,stop,thumb_down,two_down,where,yes
+Constructive prototypes,bathroom,18,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Constructive prototypes,c_shape,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Constructive prototypes,claw,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Constructive prototypes,four_fingers,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Constructive prototypes,hello,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Constructive prototypes,help,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Constructive prototypes,i_love_you,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0
+Constructive prototypes,index_pinky,0,0,0,0,0,0,1,19,0,0,0,0,0,0,0,0,0,0,0,0
+Constructive prototypes,no,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0
+Constructive prototypes,ok_circle,0,0,2,0,0,0,0,0,0,18,0,0,0,0,0,0,0,0,0,0
+Constructive prototypes,palm_down,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+Constructive prototypes,peace_v,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0
+Constructive prototypes,pinky_up,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0
+Constructive prototypes,point_left,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0
+Constructive prototypes,point_right,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0
+Constructive prototypes,stop,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0
+Constructive prototypes,thumb_down,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,19,0,0,0
+Constructive prototypes,two_down,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,18,0,0
+Constructive prototypes,where,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,0
+Constructive prototypes,yes,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20
+Random Forest,bathroom,19,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Random Forest,c_shape,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Random Forest,claw,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Random Forest,four_fingers,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Random Forest,hello,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Random Forest,help,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Random Forest,i_love_you,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0
+Random Forest,index_pinky,0,0,0,0,0,0,0,19,0,0,0,0,1,0,0,0,0,0,0,0
+Random Forest,no,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0
+Random Forest,ok_circle,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0
+Random Forest,palm_down,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+Random Forest,peace_v,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0
+Random Forest,pinky_up,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0
+Random Forest,point_left,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0
+Random Forest,point_right,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0
+Random Forest,stop,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0
+Random Forest,thumb_down,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0
+Random Forest,two_down,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0
+Random Forest,where,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,18,0
+Random Forest,yes,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20
+MLP,bathroom,18,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0
+MLP,c_shape,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+MLP,claw,0,0,13,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,0,0
+MLP,four_fingers,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+MLP,hello,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+MLP,help,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+MLP,i_love_you,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0
+MLP,index_pinky,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0,0,0,0,1,0
+MLP,no,2,0,0,0,0,0,0,0,18,0,0,0,0,0,0,0,0,0,0,0
+MLP,ok_circle,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0
+MLP,palm_down,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0
+MLP,peace_v,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0
+MLP,pinky_up,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0
+MLP,point_left,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0
+MLP,point_right,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0
+MLP,stop,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0
+MLP,thumb_down,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,5,0,0
+MLP,two_down,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0
+MLP,where,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,17,0
+MLP,yes,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20

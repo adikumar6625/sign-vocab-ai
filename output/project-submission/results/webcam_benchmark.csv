@@ -1,0 +1,5 @@
+signs,class_order_seed,width,height,camera_reported_fps,frames,frames_with_prediction,duration_seconds,fps
+5,42,640,480,30.0,118,47,4.0091,29.43
+10,42,640,480,30.0,120,120,4.0017,29.99
+15,42,640,480,30.0,121,115,4.0312,30.02
+20,42,640,480,30.0,121,115,4.0215,30.09
