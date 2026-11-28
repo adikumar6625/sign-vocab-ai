@@ -1,0 +1,76 @@
+SIGN VOCABULARY DATASET
+
+Scope
+    Twenty isolated, single-hand static gesture classes. Labels describe
+    this project's custom vocabulary. Each row represents one captured
+    frame, so multiple rows from a session can be strongly correlated.
+
+Files
+    data/processed/landmarks.csv               Training     1,200 rows
+    data/processed/test_landmarks.csv          Held-out        400 rows
+
+Fields
+    label       Gesture label
+    signer_id   Pseudonymous capture ID where recorded
+    x0 to z20   Interleaved x, y, and z coordinates for 21 landmarks
+
+Representations
+    The collector saves the mirrored frame's landmarks relative to the
+    wrist. The training loader and live app center on the wrist and divide
+    by the Euclidean wrist-to-middle-finger-base distance. The classifier
+    receives 63 palm-scaled coordinates per sample. Camera images are not
+    needed to run the offline experiments.
+
+Split and provenance
+    The 12 added gestures have 50 training captures each under train_01
+    and 20 test captures each under test_01. A different person supplied
+    the added test gestures. The original eight gestures account for 600
+    training rows and 160 test rows with blank signer IDs. Their signer
+    separation cannot be checked from those files. The recorded IDs do
+    not occur in both splits. The exact-coordinate overlap check found
+    zero shared rows between the two files.
+
+Class counts
+
+Label            Train  Test
+bathroom           100    20
+c_shape             50    20
+claw                50    20
+four_fingers        50    20
+hello               50    20
+help               100    20
+i_love_you          50    20
+index_pinky         50    20
+no                 100    20
+ok_circle           50    20
+palm_down           50    20
+peace_v             50    20
+pinky_up            50    20
+point_left          50    20
+point_right         50    20
+stop                50    20
+thumb_down          50    20
+two_down            50    20
+where              100    20
+yes                 50    20
+
+Capture instructions for the 12 added gestures
+
+    ok_circle      Touch thumb and index fingertips. Extend the other fingers.
+    thumb_down     Close the fingers and point the thumb down.
+    peace_v        Spread the index and middle fingers in an upright V.
+    pinky_up       Extend only the pinky upward.
+    two_down       Point the index and middle fingers down together.
+    point_left     Point the index finger toward the left side of the preview.
+    point_right    Point the index finger toward the right side of the preview.
+    four_fingers   Extend four fingers upward and tuck the thumb in.
+    index_pinky    Extend the index finger and pinky. Curl the other fingers.
+    c_shape        Curve the fingers and thumb into a C with an open gap.
+    claw           Spread and bend the fingers with the palm facing the camera.
+    palm_down      Hold a flat hand horizontally with the palm facing the floor.
+
+Use and distribution
+    The submission bundle contains aggregate results and charts. The raw
+    landmark CSVs remain in data/processed on the project computer. A
+    person reproducing the experiments needs separately authorized access
+    to those two files. Use the held-out test data only for evaluation.

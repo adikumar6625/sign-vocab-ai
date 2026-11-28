@@ -1,0 +1,60 @@
+SIGN VOCABULARY AI
+Setup and reproduction guide
+
+Run these PowerShell commands from the sign-vocab-ai project root.
+
+1  Environment
+
+   The recorded experiments used Python 3.14 on Windows. Use the existing
+   virtual environment, or create one and install the app and analysis
+   dependencies.
+
+   py -3.14 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r deploy/streamlit/requirements.txt scikit-learn==1.9.1 matplotlib
+
+2  Required local assets
+
+   hand_landmarker.task at the project root
+   data/processed/landmarks.csv for training
+   data/processed/test_landmarks.csv for evaluation
+
+   The local webcam app can initialize from the training file. A saved live
+   model, when present, is located at models/live_prototypes_normalized.pkl.
+   A fixed model snapshot can supply the initial 20 signs for deployment.
+
+3  Run the demo
+
+   .\.venv\Scripts\python.exe -m streamlit run src/streamlit_app.py --server.address=127.0.0.1
+
+   Click START under Live camera. Allow browser camera access, then show
+   a supported pose. To teach a gesture, enter a new label, click Start
+   capture, vary the hand angle slightly through 50 samples, and click
+   Save sign. The local model remembers the sign after restarting.
+
+   OpenCV-only alternative
+   .\.venv\Scripts\python.exe src/live_predictor.py
+
+4  Reproduce the experiments
+
+   .\.venv\Scripts\python.exe src/incremental_model.py
+   .\.venv\Scripts\python.exe src/compare_models.py
+   .\.venv\Scripts\python.exe src/benchmark_efficiency.py --webcam
+
+   The scripts write their results to results. The last command opens a
+   webcam preview. Hold one hand in view and keep other camera apps closed.
+   Timing results depend on hardware, current load, and hand detection.
+
+5  Collect a new labeled dataset class if needed
+
+   .\.venv\Scripts\python.exe src/collect_landmarks.py --signer train_01 --gestures my_sign --samples 50
+   .\.venv\Scripts\python.exe src/collect_test_landmarks.py --signer test_01 --gestures my_sign --samples 20
+
+   Use different people and IDs for training and test capture. Space saves
+   a frame and Q stops. Rerun the same command to resume. Extending the
+   evaluation CSVs is separate from teaching a label in the live demo.
+
+Technical references
+   MediaPipe Hand Landmarker
+   https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker?tab=Python
+   Streamlit WebRTC
+   https://github.com/whitphx/streamlit-webrtc
